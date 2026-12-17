@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'">
+<title>ShotSafe · Screenshot redaction</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8faff;color:#152342;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer,.row,button,a{display:flex;align-items:center;justify-content:center;gap:10px}
+header{background:white;border-bottom:1px solid #e4e9f3}
+nav,footer{width:min(1100px,92%);margin:auto;justify-content:space-between;height:76px}
+b{font-size:22px;letter-spacing:-1px}
+svg{flex:none;vertical-align:middle}
+button,a{font:600 14px system-ui;color:inherit;background:white;border:1px solid #dbe1ef;border-radius:11px;min-height:42px;padding:0 15px;text-decoration:none;cursor:pointer}
+button:hover,a:hover{background:#edf3ff}
+button:disabled{opacity:.4;cursor:default}
+.primary,[aria-pressed=true]{background:#3159e9;color:white;border-color:#3159e9}
+.primary:hover,[aria-pressed=true]:hover{background:#2144c9}
+main{width:min(920px,92%);margin:auto;min-height:calc(100svh - 154px);text-align:center;padding:clamp(32px,7vh,88px) 0 36px}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.055em;line-height:1.12;margin:0}
+em{font-style:normal;color:#3159e9}
+p,footer,small{color:#566682}
+p{margin:15px auto 32px;font-size:17px}
+#drop{background:radial-gradient(#dce5fa .95px,transparent 1px) center/19px 19px,#f0f5ff;border:2px dashed #a6baf5;border-radius:24px;padding:33px 8px;cursor:pointer}
+#drop.over,#drop:hover{background-color:#e6eeff;border-color:#3159e9}
+h2{font-size:23px;margin:12px 0 2px;letter-spacing:-.6px}
+#choose{margin:22px auto 14px;padding:0 25px;height:51px;font-size:16px;box-shadow:0 5px 14px #3159e930}
+small,footer{font-size:13px}
+#demo{margin:14px auto 0;background:none;border:none;color:#3159e9}
+footer{border-top:1px solid #e1e6ef}
+footer a{background:none;border:0;padding:0}
+.row{flex-wrap:wrap}
+#stage{margin:18px auto;max-height:63vh;overflow:auto;background:#e5ebf6;border-radius:12px;padding:10px}
+canvas{display:block;margin:auto;touch-action:none;cursor:crosshair;max-width:100%;max-height:59vh;width:auto;height:auto}
+#tools{gap:6px}
+#tools button{padding:0 11px}
+#editor p{font-size:14px;margin:14px auto}
+#notice{color:#a73916;margin:12px auto}
+[hidden]{display:none!important}
+@media(max-width:560px){nav{height:64px}main{padding-top:32px}p{font-size:15px;margin-bottom:22px}h1 em{display:block}#drop{padding:22px 6px}h2{font-size:20px}footer{font-size:12px}#tools{max-width:330px;margin:auto}#art{width:170px;height:auto}}
+</style>
+<header><nav><b class="row"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#3159e9"/><path stroke="white" stroke-width="2.5" fill="none" d="M14 8H8v6m14-6h6v6M8 22v6h6m8 0h6v-6"/><rect x="11" y="15" width="14" height="6" rx="2" fill="white"/></svg>ShotSafe</b><button id="lang"></button></nav></header>
+<main>
+<section id="home">
+<h1><span data-t="Redact screenshots.|遮住隐私，"></span> <em data-t="Share safely.|安心分享。"></em></h1>
+<p data-t="Cover sensitive details right in your browser. Your images stay on your device.|直接在浏览器中遮挡敏感信息，图片只在你的设备上处理。"></p>
+<div id="drop">
+<svg id="art" aria-hidden="true" width="210" height="144" viewBox="0 0 210 144">
+<g transform="rotate(-12 104 74)"><rect x="31" y="15" width="135" height="104" rx="13" fill="#b4cbff" stroke="#86a6f6"/></g>
+<g transform="rotate(6 105 76)"><rect x="43" y="24" width="137" height="105" rx="12" fill="#183c9e" opacity=".12"/><rect x="43" y="19" width="137" height="105" rx="12" fill="white" stroke="#97aff1"/>
+<rect x="52" y="28" width="119" height="87" rx="6" fill="#d8eaff"/><circle cx="139" cy="49" r="13" fill="#ffae59"/>
+<path d="M52 88L89 48L151 115H58Q52 115 52 109" fill="#88afff"/><path d="M73 115L133 65L171 92V109Q171 115 165 115" fill="#3461e5"/>
+</g>
+<rect x="25" y="68" width="114" height="36" stroke="#305ee7" stroke-width="2" fill="white" stroke-dasharray="5 3"/><rect x="30" y="73" width="104" height="26" rx="3" fill="#152342"/>
+<path d="M135 99L145 136L153 123L164 136L171 130L160 117L176 114Z" fill="#152342" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<h2 data-t="Drop an image here|把图片拖到这里"></h2>
+<small data-t="or paste from your clipboard|也可以直接粘贴剪贴板中的图片"></small>
+<button id="choose" class="primary"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13V2M5 7l5-5 5 5M3 12v5h14v-5"/></svg><span data-t="Choose image|选择图片"></span></button>
+<small>PNG · JPG · WebP</small>
+</div>
+<button id="demo" data-t="Try a sample image →|用示例图试一试 →"></button>
+</section>
+<input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+<section hidden id="editor">
+<div id="tools" class="row">
+<button data-mode="solid" data-t="■ Blackout|■ 黑色遮挡"></button>
+<button data-mode="pixel" data-t="▦ Pixelate|▦ 马赛克"></button>
+<button data-mode="blur" data-t="◉ Blur|◉ 模糊"></button>
+<button id="undo" data-t="↶ Undo|↶ 撤销"></button>
+<button id="redo" data-t="↷ Redo|↷ 重做"></button>
+<button id="clearAll" data-t="Clear all|清空"></button>
+</div>
+<p data-t="Drag to cover an area. Use Blackout for secrets. Blur and pixelation may leave details readable.|拖动框选区域。敏感信息请用黑色遮挡，模糊和马赛克可能仍能辨认。"></p>
+<div id="stage"><canvas id="picture"></canvas></div>
+<div class="row"><button id="reset" data-t="New image|换图"></button><small id="size"></small><button id="save" class="primary" data-t="Download PNG ↓|下载 PNG ↓"></button></div>
+</section>
+<div role="alert" id="notice"></div>
+</main>
+<footer><span class="row"><svg width="16" height="18" viewBox="0 0 16 18" stroke="#168067" fill="none" stroke-width="1.6"><path d="M8 1L15 4Q15 14 8 17Q1 14 1 4Z"/><path d="M5 9L7 11L11 7"/></svg><span data-t="Local processing · No uploads|本地处理 · 无需上传"></span></span><a href="https://github.com/xyun364/ShotSafe" rel="noreferrer">GitHub ↗</a></footer>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+let zh=navigator.language.startsWith('zh')
+function language(){
+ document.documentElement.lang=zh?'zh-CN':'en'
+ $('lang').textContent=zh?'English':'简体中文'
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=el.dataset.t.split('|')[+zh])
+}
+language()
+$('lang').onclick=()=>{zh=!zh;language()}
+const canvas=$('picture'),ctx=canvas.getContext('2d'),base=document.createElement('canvas')
+let edits=[],future=[],mode='solid',drag=null
+function refresh(){
+ $('undo').disabled=$('clearAll').disabled=!edits.length
+ $('redo').disabled=!future.length
+ $('save').disabled=!edits.length||!!drag
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+}
+for(const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>{mode=b.dataset.mode;refresh()}
+function start(img){
+ canvas.width=base.width=img.naturalWidth||img.width
+ canvas.height=base.height=img.naturalHeight||img.height
+ base.getContext('2d').drawImage(img,0,0)
+ $('home').hidden=true
+ $('editor').hidden=false
+ $('notice').textContent=''
+ $('size').textContent=canvas.width+' × '+canvas.height
+ edits=[];future=[];drag=null;mode='solid'
+ render()
+}
+function demo(){
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.width=1000;c.height=540
+ g.fillStyle='#eff4ff';g.fillRect(0,0,1000,540)
+ g.fillStyle='white';g.fillRect(70,60,860,420)
+ g.fillStyle='#3159e9';g.font='bold 26px sans-serif';g.fillText('SAMPLE  /  01',125,140)
+ g.fillStyle='#152342';g.font='bold 54px sans-serif';g.fillText('Alex Morgan',125,236)
+ g.font='36px sans-serif';g.fillText('alex@example.com',125,321);g.fillText('+1 202 555 0147',125,401)
+ start(c)
+}
+$('demo').onclick=demo
+$('drop').onclick=()=>$('file').click()
+function error(){ $('notice').textContent=zh?'无法处理图片，请尝试较小的 PNG、JPG 或 WebP。':'Try a smaller PNG, JPG or WebP image.' }
+async function openFile(f){
+ if(!f||!$('editor').hidden)return
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type))return error()
+ const url=URL.createObjectURL(f),img=new Image()
+ try{
+  img.src=url;await img.decode()
+  if(img.naturalWidth*img.naturalHeight>16000000||Math.max(img.naturalWidth,img.naturalHeight)>8192)return error()
+  if($('editor').hidden)start(img)
+ }catch{error()}finally{URL.revokeObjectURL(url)}
+}
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
+document.onpaste=e=>openFile(e.clipboardData.files[0])
+document.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
+document.ondragleave=()=>$('drop').classList.remove('over')
+document.ondrop=e=>{e.preventDefault();document.ondragleave();openFile(e.dataTransfer.files[0])}
+// Rebuild from the source on every history change. Solid masks always win.
+function render(){
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ ctx.drawImage(base,0,0)
+ for(const {x,y,w,h,type} of edits){
+  if(type==='solid')continue
+  const tmp=document.createElement('canvas')
+  const step=Math.max(8,Math.round(Math.max(canvas.width,canvas.height)/80))
+  tmp.width=Math.ceil(w/step);tmp.height=Math.ceil(h/step)
+  tmp.getContext('2d').drawImage(canvas,x,y,w,h,0,0,tmp.width,tmp.height)
+  ctx.save()
+  ctx.imageSmoothingEnabled=type==='blur'
+  ctx.clearRect(x,y,w,h)
+  ctx.drawImage(tmp,x,y,w,h)
+  ctx.restore()
+ }
+ ctx.fillStyle='#000'
+ for(const r of edits)if(r.type==='solid')ctx.fillRect(r.x,r.y,r.w,r.h)
+ refresh()
+}
+function point(e){
+ const r=canvas.getBoundingClientRect()
+ return [Math.max(0,Math.min(canvas.width,(e.clientX-r.left)*canvas.width/r.width)),
+ Math.max(0,Math.min(canvas.height,(e.clientY-r.top)*canvas.height/r.height))]
+}
+function area(e){
+ const [a,b]=point(e),x=Math.floor(Math.min(a,drag.x)),y=Math.floor(Math.min(b,drag.y))
+ return {x,y,w:Math.ceil(Math.max(a,drag.x))-x,h:Math.ceil(Math.max(b,drag.y))-y,type:mode}
+}
+canvas.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ canvas.setPointerCapture(e.pointerId)
+ const [x,y]=point(e)
+ drag={x,y,id:e.pointerId};refresh()
+}
+canvas.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ render()
+ const {x,y,w,h}=area(e)
+ ctx.save();ctx.fillStyle='#3159e94d';ctx.fillRect(x,y,w,h)
+ ctx.strokeStyle='#3159e9';ctx.lineWidth=2*canvas.width/canvas.clientWidth
+ ctx.strokeRect(x,y,w,h);ctx.restore()
+}
+canvas.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ const r=area(e)
+ drag=null
+ if(r.w>1&&r.h>1){edits.push(r);future=[]}
+ render()
+}
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+ if(drag?.id===e.pointerId){drag=null;render()}
+}
+$('undo').onclick=()=>{if(edits.length)future.push(edits.pop());render()}
+$('redo').onclick=()=>{if(future.length)edits.push(future.pop());render()}
+$('clearAll').onclick=()=>{future.push(...edits.reverse());edits=[];render()}
+$('reset').onclick=()=>{
+ if(edits.length&&!confirm(zh?'放弃当前编辑？':'Discard current edits?'))return
+ canvas.width=base.width=0;edits=[];future=[];drag=null
+ $('editor').hidden=true;$('home').hidden=false;$('notice').textContent=''
+}
+$('save').onclick=()=>{
+ if(!edits.length||drag)return
+ render()
+ canvas.toBlob(blob=>{
+  if(!blob)return error()
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob);a.download='ShotSafe.png'
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ },'image/png')
+}
+</script>
+</html>
