@@ -39,8 +39,18 @@ canvas{display:block;margin:auto;touch-action:none;cursor:crosshair;max-width:10
 #notice{color:#a73916;margin:12px auto}
 [hidden]{display:none!important}
 @media(max-width:560px){nav{height:64px}main{padding-top:32px}p{font-size:15px;margin-bottom:22px}h1 em{display:block}#drop{padding:22px 6px}h2{font-size:20px}footer{font-size:12px}#tools{max-width:330px;margin:auto}#art{width:170px;height:auto}}
+.locale{position:relative;display:flex;align-items:center}
+.locale svg{position:absolute;left:10px;pointer-events:none}
+.locale select{color:inherit;background:white;border:1px solid #dbe1ef;border-radius:11px;min-height:44px;padding:0 9px 0 33px;font:500 16px system-ui;cursor:pointer}
+.locale select:hover{background:#edf3ff}
+.locale select:focus-visible{outline:2px solid #3159e9;outline-offset:2px}
 </style>
-<header><nav><b class="row"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#3159e9"/><path stroke="white" stroke-width="2.5" fill="none" d="M14 8H8v6m14-6h6v6M8 22v6h6m8 0h6v-6"/><rect x="11" y="15" width="14" height="6" rx="2" fill="white"/></svg>ShotSafe</b><button id="lang"></button></nav></header>
+<header><nav><b class="row"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#3159e9"/><path stroke="white" stroke-width="2.5" fill="none" d="M14 8H8v6m14-6h6v6M8 22v6h6m8 0h6v-6"/><rect x="11" y="15" width="14" height="6" rx="2" fill="white"/></svg>ShotSafe</b><div class="locale">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>
+<select id="lang" aria-label="Language">
+<option value="en" lang="en">English</option>
+<option value="zh-CN" lang="zh-CN">简体中文</option>
+</select></div></nav></header>
 <main>
 <section id="home">
 <h1><span data-t="Redact screenshots.|遮住隐私，"></span> <em data-t="Share safely.|安心分享。"></em></h1>
@@ -82,14 +92,27 @@ canvas{display:block;margin:auto;touch-action:none;cursor:crosshair;max-width:10
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
-let zh=navigator.language.startsWith('zh')
+const localeKey='shotsafe.language'
+let zh=navigator.language.toLowerCase().startsWith('zh')
+try{
+ const saved=localStorage.getItem(localeKey)
+ if(saved==='zh-CN'||saved==='en')zh=saved==='zh-CN'
+}catch{} 
 function language(){
  document.documentElement.lang=zh?'zh-CN':'en'
- $('lang').textContent=zh?'English':'简体中文'
+ $('lang').value=document.documentElement.lang
+ $('lang').setAttribute('aria-label',zh?'语言':'Language')
+ document.title=zh?'ShotSafe · 截图打码':'ShotSafe · Screenshot redaction'
+ if($('notice').textContent)error()
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=el.dataset.t.split('|')[+zh])
 }
 language()
-$('lang').onclick=()=>{zh=!zh;language()}
+$('lang').onchange=()=>{
+ zh=$('lang').value==='zh-CN'
+ language()
+ try{localStorage.setItem(localeKey,$('lang').value)}catch{}
+}
+window.addEventListener('pageshow',language)
 const canvas=$('picture'),ctx=canvas.getContext('2d'),base=document.createElement('canvas')
 let edits=[],future=[],mode='solid',drag=null
 function refresh(){
