@@ -124,7 +124,7 @@ dialog .row{margin-top:20px;justify-content:flex-end}
 'use strict'
 const $=id=>document.getElementById(id)
 const localeKey='shotsafe.language'
-let zh=navigator.language.toLowerCase().startsWith('zh')
+let zh=false // Default to English until the visitor chooses a language.
 try{
  const saved=localStorage.getItem(localeKey)
  if(saved==='zh-CN'||saved==='en')zh=saved==='zh-CN'
