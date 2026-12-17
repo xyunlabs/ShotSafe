@@ -44,6 +44,19 @@ canvas{display:block;margin:auto;touch-action:none;cursor:crosshair;max-width:10
 .locale select{color:inherit;background:white;border:1px solid #dbe1ef;border-radius:11px;min-height:44px;padding:0 9px 0 33px;font:500 16px system-ui;cursor:pointer}
 .locale select:hover{background:#edf3ff}
 .locale select:focus-visible{outline:2px solid #3159e9;outline-offset:2px}
+footer{flex-wrap:wrap;height:auto;min-height:76px;padding:10px 0;gap:4px 12px}
+footer button{background:none;border:none;padding:0 6px;color:#3159e9}
+#safeLabel{display:inline-flex;align-items:center;gap:8px;color:#12604c;font-size:15px;font-weight:650;cursor:pointer;min-height:40px}
+#safe{width:19px;height:19px;accent-color:#147259}
+#editor .warning,.warning{background:#fff2d8;color:#774009;border-radius:10px;padding:10px 14px}
+#editor #warning{margin:10px auto}
+dialog{width:min(92%,490px);border:none;border-radius:20px;padding:24px;color:#152342;box-shadow:0 18px 65px #11245038}
+dialog::backdrop{background:#0d1a3966}
+dialog h2{margin:0}
+dialog p{font-size:15px;margin:14px 0;line-height:1.55}
+dialog .row{margin-top:20px;justify-content:flex-end}
+#review .row button{flex:auto}
+#reset{color:#8a3232}
 </style>
 <header><nav><b class="row"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#3159e9"/><path stroke="white" stroke-width="2.5" fill="none" d="M14 8H8v6m14-6h6v6M8 22v6h6m8 0h6v-6"/><rect x="11" y="15" width="14" height="6" rx="2" fill="white"/></svg>ShotSafe</b><div class="locale">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>
@@ -74,21 +87,39 @@ canvas{display:block;margin:auto;touch-action:none;cursor:crosshair;max-width:10
 </section>
 <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <section hidden id="editor">
+<label id="safeLabel"><input type="checkbox" id="safe" checked autocomplete="off"><span data-t="Safe mode · Blackout only|安全遮挡模式 · 仅限黑色实心遮挡"></span></label>
 <div id="tools" class="row">
 <button data-mode="solid" data-t="■ Blackout|■ 黑色遮挡"></button>
 <button data-mode="pixel" data-t="▦ Pixelate|▦ 马赛克"></button>
 <button data-mode="blur" data-t="◉ Blur|◉ 模糊"></button>
 <button id="undo" data-t="↶ Undo|↶ 撤销"></button>
 <button id="redo" data-t="↷ Redo|↷ 重做"></button>
-<button id="clearAll" data-t="Clear all|清空"></button>
+<button id="clearAll" data-t="Remove masks|移除遮挡"></button>
 </div>
-<p data-t="Drag to cover an area. Use Blackout for secrets. Blur and pixelation may leave details readable.|拖动框选区域。敏感信息请用黑色遮挡，模糊和马赛克可能仍能辨认。"></p>
+<p id="hint" data-t="Drag to cover sensitive details. Leave a margin around each one.|拖动框选敏感信息，四周多留一点遮挡余量。"></p>
+<p id="warning" class="warning" role="status" hidden data-t="Blur and pixelation can leave text readable. Turning safe mode on converts all masks to solid black, including redo history.|模糊和马赛克可能泄露文字。重新开启安全模式会把所有区域转为黑色实心遮挡，包括可重做的记录。"></p>
 <div id="stage"><canvas id="picture"></canvas></div>
-<div class="row"><button id="reset" data-t="New image|换图"></button><small id="size"></small><button id="save" class="primary" data-t="Download PNG ↓|下载 PNG ↓"></button></div>
+<div class="row"><button id="reset" data-t="Clear image|清除图片"></button><small id="size"></small><button id="save" class="primary" data-t="Review & export|检查并导出"></button></div>
 </section>
 <div role="alert" id="notice"></div>
 </main>
-<footer><span class="row"><svg width="16" height="18" viewBox="0 0 16 18" stroke="#168067" fill="none" stroke-width="1.6"><path d="M8 1L15 4Q15 14 8 17Q1 14 1 4Z"/><path d="M5 9L7 11L11 7"/></svg><span data-t="Local processing · No uploads|本地处理 · 无需上传"></span></span><a href="https://github.com/xyunlabs/ShotSafe" rel="noreferrer">GitHub ↗</a></footer>
+<dialog id="review" aria-labelledby="reviewTitle">
+<h2 id="reviewTitle" data-t="Before you share|分享前检查"></h2>
+<p data-t="Have you covered names, phone numbers, account details and QR codes, including any repeats? Check the edges of each mask. ShotSafe does not detect missed details automatically.|请检查姓名、号码、账号和二维码有没有遗漏或重复出现，遮挡边缘有没有露字。ShotSafe 不会自动检查遗漏。"></p>
+<p class="warning" id="risk" hidden data-t="This image still uses blur or pixelation. Sensitive details may be readable. Convert these areas to black before sharing private information.|这张图片还有模糊或马赛克区域，内容可能被辨认。涉及隐私时，请先转为黑色遮挡。"></p>
+<div class="row">
+<button id="back" autofocus data-t="Back to editor|返回检查"></button>
+<button id="convert" class="primary" data-t="Black out all masks|全部转为黑色遮挡"></button>
+<button id="download" data-t="Download PNG|下载 PNG"></button>
+</div></dialog>
+<dialog id="privacy" aria-labelledby="privacyTitle">
+<h2 id="privacyTitle" data-t="Privacy in ShotSafe|隐私说明"></h2>
+<p data-t="Your browser processes images locally. ShotSafe does not upload images or save edits to browser storage. It stores only your language choice locally.|图片在浏览器内处理。ShotSafe 不上传图片，也不把编辑记录写入浏览器存储，只在本地保存你的语言偏好。"></p>
+<p data-t="Clear image removes the image and edit history from this editor. It does not delete originals, downloads or clipboard contents.|“清除图片”会从编辑器移除当前图片和编辑记录。原图、已下载的文件和剪贴板内容不受影响。"></p>
+<p data-t="GitHub Pages hosts this site and logs visitors’ IP addresses for security. ShotSafe includes no analytics or advertising scripts.|本站由 GitHub Pages 托管，平台会出于安全目的记录访客 IP 地址。ShotSafe 未加入统计或广告脚本。"></p>
+<div class="row"><a href="https://github.com/xyunlabs/ShotSafe/blob/main/index.html" rel="noreferrer" target="_blank" data-t="View source ↗|查看源代码 ↗"></a><button id="closePrivacy" class="primary" data-t="Close|关闭"></button></div>
+</dialog>
+<footer><span class="row"><svg width="16" height="18" viewBox="0 0 16 18" stroke="#168067" fill="none" stroke-width="1.6"><path d="M8 1L15 4Q15 14 8 17Q1 14 1 4Z"/><path d="M5 9L7 11L11 7"/></svg><span data-t="Local processing · No uploads|本地处理 · 无需上传"></span></span><div class="row"><small>v1.1.1</small><button id="about" data-t="Privacy|隐私说明"></button><a href="https://github.com/xyunlabs/ShotSafe" rel="noreferrer">GitHub ↗</a></div></footer>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
@@ -115,7 +146,28 @@ $('lang').onchange=()=>{
 window.addEventListener('pageshow',language)
 const canvas=$('picture'),ctx=canvas.getContext('2d'),base=document.createElement('canvas')
 let edits=[],future=[],mode='solid',drag=null
+let session=0, lastExport=null
+const urls=new Set()
+function release(url){URL.revokeObjectURL(url);urls.delete(url)}
+function applySafety(){
+ if($('safe').checked){
+  mode='solid'
+  for(const rect of [...edits,...future])rect.type='solid'
+ }
+ render()
+}
+$('safe').onchange=applySafety
+$('about').onclick=()=>$('privacy').showModal()
+$('closePrivacy').onclick=()=>$('privacy').close()
+$('back').onclick=()=>$('review').close()
+$('convert').onclick=()=>{
+ $('review').close()
+ $('safe').checked=true
+ applySafety()
+}
 function refresh(){
+ $('warning').hidden=$('safe').checked
+ for(const b of document.querySelectorAll('[data-mode]'))b.disabled=$('safe').checked&&b.dataset.mode!=='solid'
  $('undo').disabled=$('clearAll').disabled=!edits.length
  $('redo').disabled=!future.length
  $('save').disabled=!edits.length||!!drag
@@ -123,6 +175,9 @@ function refresh(){
 }
 for(const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>{mode=b.dataset.mode;refresh()}
 function start(img){
+ session++
+ $('safe').checked=true
+ lastExport=null
  canvas.width=base.width=img.naturalWidth||img.width
  canvas.height=base.height=img.naturalHeight||img.height
  base.getContext('2d').drawImage(img,0,0)
@@ -149,12 +204,14 @@ function error(){ $('notice').textContent=zh?'无法处理图片，请尝试较�
 async function openFile(f){
  if(!f||!$('editor').hidden)return
  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return error()
+ const ticket=++session
  const url=URL.createObjectURL(f),img=new Image()
  try{
   img.src=url;await img.decode()
+  if(ticket!==session)return
   if(img.naturalWidth*img.naturalHeight>16000000||Math.max(img.naturalWidth,img.naturalHeight)>8192)return error()
   if($('editor').hidden)start(img)
- }catch{error()}finally{URL.revokeObjectURL(url)}
+ }catch{if(ticket===session)error()}finally{URL.revokeObjectURL(url)}
 }
 $('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
 document.onpaste=e=>openFile(e.clipboardData.files[0])
@@ -165,8 +222,14 @@ document.ondrop=e=>{e.preventDefault();document.ondragleave();openFile(e.dataTra
 function render(){
  ctx.clearRect(0,0,canvas.width,canvas.height)
  ctx.drawImage(base,0,0)
+ // Mask sensitive pixels before sampling any overlapping effects.
+ const blackout=()=>{
+  ctx.fillStyle='#000'
+  for(const r of edits)if($('safe').checked||r.type==='solid')ctx.fillRect(r.x,r.y,r.w,r.h)
+ }
+ blackout()
  for(const {x,y,w,h,type} of edits){
-  if(type==='solid')continue
+  if($('safe').checked||type==='solid')continue
   const tmp=document.createElement('canvas')
   const step=Math.max(8,Math.round(Math.max(canvas.width,canvas.height)/80))
   tmp.width=Math.ceil(w/step);tmp.height=Math.ceil(h/step)
@@ -177,8 +240,7 @@ function render(){
   ctx.drawImage(tmp,x,y,w,h)
   ctx.restore()
  }
- ctx.fillStyle='#000'
- for(const r of edits)if(r.type==='solid')ctx.fillRect(r.x,r.y,r.w,r.h)
+ blackout()
  refresh()
 }
 function point(e){
@@ -218,19 +280,39 @@ $('undo').onclick=()=>{if(edits.length)future.push(edits.pop());render()}
 $('redo').onclick=()=>{if(future.length)edits.push(future.pop());render()}
 $('clearAll').onclick=()=>{future.push(...edits.reverse());edits=[];render()}
 $('reset').onclick=()=>{
- if(edits.length&&!confirm(zh?'放弃当前编辑？':'Discard current edits?'))return
- canvas.width=base.width=0;edits=[];future=[];drag=null
+ if((edits.length||future.length)&&lastExport!==JSON.stringify(edits)&&
+ !confirm(zh?'清除当前图片和编辑记录？未导出的修改将丢失。':'Clear this image and its history? Unexported edits will be lost.'))return
+ session++
+ for(const url of urls)release(url)
+ canvas.width=base.width=0
+ edits=[];future=[];drag=null;lastExport=null
+ $('size').textContent=''
+ $('file').value=''
  $('editor').hidden=true;$('home').hidden=false;$('notice').textContent=''
+ $('choose').focus()
 }
 $('save').onclick=()=>{
  if(!edits.length||drag)return
+ const risky=edits.some(r=>r.type!=='solid')
+ $('risk').hidden=$('convert').hidden=!risky
+ $('download').classList.toggle('primary',!risky)
+ $('review').showModal()
+}
+$('download').onclick=()=>{
+ if(!$('review').open||!edits.length||drag)return
+ $('review').close()
  render()
+ const ticket=session,snapshot=JSON.stringify(edits)
  canvas.toBlob(blob=>{
+  if(ticket!==session||snapshot!==JSON.stringify(edits))return
   if(!blob)return error()
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(blob);a.download='ShotSafe.png'
+  const url=URL.createObjectURL(blob)
+  urls.add(url)
+  a.href=url;a.download='ShotSafe.png'
   document.body.append(a);a.click();a.remove()
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  lastExport=snapshot
+  setTimeout(()=>release(url),60000)
  },'image/png')
 }
 </script>
